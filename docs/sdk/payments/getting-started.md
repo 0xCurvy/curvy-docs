@@ -27,7 +27,7 @@ Collect these values before you write any code. The snippets on this page read t
 | Paid when | `PAID_WHEN` | Optional. `shielded` (default): `paid` once the money is safe in the Curvy vault. `committed`: `paid` only once the note is also spendable in your wallet, which waits for Curvy’s next batch commit. See [When a payment counts as paid](./confirming-payments#when-a-payment-counts-as-paid-paidwhen). |
 | A database | — | Store each payment request server-side (see [step 2](#_2-create-store-sign-and-redirect)). |
 
-The Payments setup of a staging or local Curvy app also gives `CHAIN_ID`, `AGGREGATOR_ADDRESS` and `CHECKOUT_URL`: pass the first two to `initialize` as `network`, and the checkout URL to `buildCheckoutUrl` (see [Other networks](#other-networks)).
+The Payments setup of a staging Curvy app also gives `CURVY_API_URL` and `CHECKOUT_URL`: pass the first to `initialize` as `apiBaseUrl`, and the checkout URL to `buildCheckoutUrl` (see [Other networks](#other-networks)).
 
 ## Installation
 
@@ -78,7 +78,7 @@ export const publicClient = createPublicClient({ transport: http(process.env.RPC
 export const signer = privateKeyToAccount(process.env.MERCHANT_INTENT_SIGNING_KEY as Hex);
 ```
 
-`environment` is required and has no default, so nobody takes real money, or runs a test, by accident. `"mainnet"` is Arbitrum One (chain id `42161`), with real money; `"testnet"` is Ethereum Sepolia (chain id `11155111`), with test money. The SDK has Curvy’s contracts for both built in (see [Networks](#production-values)). `sdk.chainId`, `sdk.tokens` and `sdk.aggregatorAddress` show what it picked. Your RPC endpoint must serve `sdk.chainId`.
+`environment` is required and has no default, so nobody takes real money, or runs a test, by accident. `"mainnet"` is Arbitrum One (chain id `42161`), with real money; `"testnet"` is Ethereum Sepolia (chain id `11155111`), with test money. The SDK reads Curvy’s contracts on them from the deployment's API, production's by default (see [Networks](#production-values)). `sdk.chainId`, `sdk.tokens` and `sdk.apiBaseUrl` show what it picked. Your RPC endpoint must serve `sdk.chainId`.
 
 `initialize` checks its inputs and throws on a bad value. Each of `tokens` must be a symbol Curvy takes on that network or an address, listed once. `receivingKeys` must be the whole, unedited value from Payments setup (the error says whether the version, length, checksum or a key is wrong). `recipient: { S, V, babyJubjubPublicKey }` still works in place of `receivingKeys`; pass exactly one. `merchantOrigin` must be a bare `http(s)` origin with no path, `confirmations` must be a positive integer, and `paidWhen` must be `"shielded"` or `"committed"`.
 
@@ -200,7 +200,7 @@ try {
 | Portal factory | `0x4f32082C5647F8fE0f0Fb567b98F2a5516361389` | `0x4f32082C5647F8fE0f0Fb567b98F2a5516361389` |
 | Minimum per payment | USD 0.50 (see [Fees and minimum amounts](./fees)) | USD 0.50 |
 
-The addresses are built into the SDK (`CURVY_NETWORKS`, `getCurvyNetwork(chainId)` and `getDefaultCurvyNetwork(environment)`, from the root entry and `/chain`) rather than read from a Curvy service at runtime, because whoever controls the aggregator address decides what counts as a payment. The aggregator and the vault are upgradeable proxies, so their addresses stay the same when Curvy upgrades the contracts.
+A deployment is named by its API base URL, as in the Curvy SDK: `https://api.curvy.box` (production, the default) or `https://api.curvy.dev` (staging). The SDK reads that deployment's contract addresses from its metadata registry (`GET {apiBaseUrl}/networks`, or `GET /portal/networks/:chainId` on a stack without one), so you never copy addresses: `apiBaseUrl` on `initialize`, `createX402Merchant`, `verifyPayment` and `readChainFees`. Addresses you pass yourself (`network.aggregatorAddress`, `addresses`, `aggregatorAddress`, `vaultAddress`) pin them instead. The production addresses are listed above and in `CURVY_NETWORKS`, for reference. The aggregator and the vault are upgradeable proxies, so their addresses stay the same when Curvy upgrades the contracts.
 
 Curvy’s services serve both networks, and the SDK points at them by default:
 
@@ -212,17 +212,13 @@ Curvy’s services serve both networks, and the SDK points at them by default:
 
 ### Other networks
 
-Any other chain works with `network`: a staging or local Curvy deployment, or a Curvy network this SDK version does not know yet. The Payments setup of a staging or local Curvy app gives you its `CHAIN_ID`, `AGGREGATOR_ADDRESS` and `CHECKOUT_URL`:
+Another Curvy deployment, such as staging, is named by its API, and the SDK reads its contracts from it. The Payments setup of a staging Curvy app gives you its `CURVY_API_URL` and `CHECKOUT_URL`; a chain other than the environment's (a local one) also takes `network`:
 
 ```ts
-import type { Address } from "viem";
-
 export const sdk = initialize({
   environment: process.env.CURVY_ENVIRONMENT as CurvyEnvironment,
-  network: {
-    chainId: Number(process.env.CHAIN_ID),
-    aggregatorAddress: process.env.AGGREGATOR_ADDRESS as Address, // required on a chain the SDK does not know
-  },
+  apiBaseUrl: process.env.CURVY_API_URL, // e.g. https://api.curvy.dev on staging; production by default
+  // network: { chainId: Number(process.env.CHAIN_ID) }, // another chain; aggregatorAddress pins its aggregator
   tokens: process.env.TOKENS?.split(","), // token addresses on a chain the SDK does not know
   // ...the other fields as in step 1
 });
@@ -230,7 +226,7 @@ export const sdk = initialize({
 const checkoutUrl = buildCheckoutUrl(process.env.CHECKOUT_URL!, signed); // e.g. https://app.curvy.dev/checkout on staging
 ```
 
-- On a chain the SDK does not know, pass `aggregatorAddress`. Without it, `sdk.aggregatorAddress` is `undefined` and `verifyPayment` throws `INVALID_INPUT`. On a chain it knows, the aggregator defaults to Curvy’s.
+- The aggregator is read from `apiBaseUrl` on the first `verifyPayment`, unless `network.aggregatorAddress` pins it. A deployment that has no contracts on the chain makes `verifyPayment` throw.
 - On a chain the SDK does not know, give the tokens by address. Without `tokens`, `sdk.tokens` is empty and every `createPaymentRequest` must name them.
 - A chain the SDK knows must match the environment: `environment: "mainnet"` with Sepolia’s chain id `11155111` throws.
 
