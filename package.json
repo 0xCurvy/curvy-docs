@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Curvy documentation site built with VitePress",
   "devDependencies": {
-    "vitepress": "^1.6.3"
+    "vitepress": "^1.6.4"
   },
   "scripts": {
     "dev": "vitepress dev docs",
