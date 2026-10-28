@@ -12,6 +12,13 @@ import {
 
 const docsRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const siteOrigin = "https://docs.curvy.box";
+// The curvy.box brand card (1200x630), shown by link previews in Slack, X, Discord and others.
+const socialImage = {
+  url: `${siteOrigin}/images/og-image.png`,
+  width: "1200",
+  height: "630",
+  alt: "Curvy: compliant and private crypto payments",
+};
 
 const newBadge = '<span class="sidebar-new-badge">New</span>';
 
@@ -273,6 +280,23 @@ function pageDescription(markdown: string): string {
   );
 }
 
+/**
+ * The page's opening sentence, as plain text for link previews: the first line under its title, when that
+ * line is a sentence rather than a heading, list, block, or the lead-in to a list. Otherwise "".
+ */
+function openingSentence(markdown: string): string {
+  const line = withoutFrontmatter(markdown)
+    .replace(/^\s*#\s+.+$/m, "")
+    .split(/\r?\n/)
+    .map((value) => value.trim())
+    .find((value) => value.length > 0);
+  if (!line || /^(#|>|-|\*|\d+\.\s|\||```|:::|<|import\s)/.test(line) || line.endsWith(":")) return "";
+  return line
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[*`]/g, "")
+    .trim();
+}
+
 function pageUrl(relativePath: string): string {
   const route = relativePath.replace(/\.md$/, "").replace(/(^|\/)index$/, "$1");
   return `/${route}`.replace(/\/{2,}/g, "/");
@@ -375,13 +399,37 @@ export default defineConfig({
     if (!pageData.filePath.endsWith(".md")) return;
     const sourcePath = resolve(docsRoot, pageData.filePath);
     if (!existsSync(sourcePath)) return;
+    const markdown = readFileSync(sourcePath, "utf8");
     return {
+      // Without a frontmatter description every page would share the site's.
+      description: pageData.description || openingSentence(markdown),
       frontmatter: {
         ...pageData.frontmatter,
-        rawMarkdown: readFileSync(sourcePath, "utf8"),
+        rawMarkdown: markdown,
         ...rawPageMetadata(pageData.relativePath, pageData.title),
       },
     };
+  },
+  transformHead({ page, pageData, siteData, description }) {
+    const url = `${siteOrigin}${pageUrl(page)}`;
+    const title = pageData.title || siteData.title;
+    return [
+      ["meta", { property: "og:type", content: "website" }],
+      ["meta", { property: "og:site_name", content: siteData.title }],
+      ["meta", { property: "og:url", content: url }],
+      ["meta", { property: "og:title", content: title }],
+      ["meta", { property: "og:description", content: description }],
+      ["meta", { property: "og:image", content: socialImage.url }],
+      ["meta", { property: "og:image:width", content: socialImage.width }],
+      ["meta", { property: "og:image:height", content: socialImage.height }],
+      ["meta", { property: "og:image:alt", content: socialImage.alt }],
+      ["meta", { name: "twitter:card", content: "summary_large_image" }],
+      ["meta", { name: "twitter:site", content: "@0xcurvy" }],
+      ["meta", { name: "twitter:title", content: title }],
+      ["meta", { name: "twitter:description", content: description }],
+      ["meta", { name: "twitter:image", content: socialImage.url }],
+      ["meta", { name: "twitter:image:alt", content: socialImage.alt }],
+    ];
   },
   buildEnd(siteConfig) {
     writeAiDocumentation(siteConfig.outDir);

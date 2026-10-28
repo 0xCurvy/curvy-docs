@@ -38,10 +38,10 @@ import {
 
 | Export | Role |
 | --- | --- |
-| `initialize(config)` | Binds the environment (or `network`), the default tokens, the receiving keys, merchantOrigin, confirmations, paidWhen and TTL. Returns `{ chainId, tokens, aggregatorAddress, createPaymentRequest, verifyPayment }`. |
+| `initialize(config)` | Binds the environment (or `network`), the default tokens, the receiving keys, merchantOrigin, confirmations, paidWhen and TTL. Returns `{ chainId, tokens, apiBaseUrl, aggregatorAddress, createPaymentRequest, verifyPayment }`. |
 | `createPaymentRequest(parameters)` | Standalone: derives a note and returns an unsigned request. `ttlSeconds` is optional (default `600`, at most `86400`). `description` is optional: what the buyer is paying for, at most 120 characters of plain text, signed with the payment and shown at checkout and on the buyer's receipt. |
 | `buildPaymentRequest(parameters)` | Same as `createPaymentRequest`, but `ttlSeconds` is required |
-| `verifyPayment(parameters)` | Decides whether a stored request has been paid on chain. `aggregatorAddress` defaults to Curvy's aggregator on `request.chainId` and is required on a chain the SDK does not know. See [Confirming payments](./confirming-payments). |
+| `verifyPayment(parameters)` | Decides whether a stored request has been paid on chain. `aggregatorAddress` defaults to the aggregator the deployment at `apiBaseUrl` (default production) names on `request.chainId`. See [Confirming payments](./confirming-payments). |
 | `PaymentVerificationError` | Thrown by `verifyPayment` when it cannot produce a status. It has a `code`. |
 | `serializePaymentRecord(record)` / `parsePaymentRecord(value)` | The one value to store per payment attempt: `{ payment, fromBlock, verification }` (the signed package, the scan start and the latest `verifyPayment` result) as a versioned JSON string. Store it whole; `parsePaymentRecord` refuses unknown versions and fields. `PAYMENT_RECORD_VERSION` is `1` today. |
 | `buildMerchantKeySet`, `parseMerchantKeySet`, `encodeReceivingKeys`, `parseReceivingKeys`, `RECEIVING_KEYS_VERSION` | Also re-exported from `/merchant/keys` and the root entry |
@@ -53,7 +53,8 @@ import {
 | `receivingKeys` | one of `receivingKeys` or `recipient` | — | **Preferred.** Your public receiving keys as one value, your public key for payments (`CURVY_PAYMENTS_PUBLIC_KEY` in the `.env` block of the web app's **Payments** setup, step 3), such as `01Q1JL…f57Q`. `initialize` parses it with `parseReceivingKeys` and throws if it is edited, cut off or from a newer format version. The SDK derives a fresh one-time destination from the keys for every request. See [Receiving keys](#receiving-keys-value). |
 | `recipient` | one of `receivingKeys` or `recipient` | — | The same public keys as `{ S, V, babyJubjubPublicKey }`, each a decimal `x.y` string. Passing both, or neither, throws `pass exactly one of receivingKeys (preferred) or recipient`. Use only public material. |
 | `environment` | yes | — | `"mainnet"` (Arbitrum One, `42161`, real money) or `"testnet"` (Ethereum Sepolia, `11155111`, test money). There is no default, so nobody takes real money, or runs a test, by accident. Anything else throws. The SDK knows Curvy's contracts on both networks; see [Curvy networks](#curvy-networks). |
-| `network` | no | the environment's network | `{ chainId, aggregatorAddress? }` for any other chain: a staging or local Curvy deployment, or a Curvy network this SDK version does not know. `chainId` must be a positive safe integer. `aggregatorAddress` defaults to Curvy's aggregator on a chain the SDK knows, and is required on any other chain: without it, `sdk.aggregatorAddress` is `undefined` and `verifyPayment` throws `INVALID_INPUT`. A known chain must match the environment: `environment: "mainnet"` with chain id `11155111` throws. |
+| `apiBaseUrl` | no | `https://api.curvy.box` | The Curvy deployment's API base URL, as in the Curvy SDK (`https://api.curvy.dev` for staging). Payments are checked against the aggregator its `GET /networks` names, read on the first `verifyPayment` |
+| `network` | no | the environment's network | `{ chainId, aggregatorAddress? }` for any other chain: a staging or local Curvy deployment, or a Curvy network this SDK version does not know. `chainId` must be a positive safe integer. `aggregatorAddress` pins the aggregator instead of reading it from `apiBaseUrl`. A known chain must match the environment: `environment: "mainnet"` with chain id `11155111` throws. |
 | `tokens` | no | every token Curvy takes on the network | The tokens requests take, preferred first: symbols Curvy takes on the network (`"USDC"`, and `"USDT"` on mainnet) or token addresses, each once, all with the same decimals. Any other symbol throws. The default is USDC and USDT on mainnet and USDC on testnet. On a chain the SDK does not know there is no default: pass addresses here, or `tokens` on every `createPaymentRequest`. See [Tokens and other networks](./human-checkout#payments-from-other-networks). |
 | `merchantOrigin` | yes | — | Your shop’s bare origin (`https://shop.example`): scheme and host only. It is signed into every request and is the base of the return URL. |
 | `confirmations` | yes | — | Blocks, counting the shield block, before bound `verifyPayment` returns `paid` instead of `confirming`. It must be a positive safe integer. |
@@ -67,7 +68,8 @@ Signatures:
 interface PaymentSDK {
   readonly chainId: number;                        // requests are made for it; your RPC must serve it
   readonly tokens: readonly Address[];             // the default tokens; empty on an unknown chain unless configured
-  readonly aggregatorAddress: Address | undefined; // undefined on an unknown chain unless configured
+  readonly apiBaseUrl: string;                      // the deployment payments are checked against
+  readonly aggregatorAddress: Address | undefined; // the pinned one; undefined reads the deployment's
   // amount in the tokens' base units (4 USDC is 4_000_000n); tokens default to sdk.tokens
   createPaymentRequest(parameters: { amount: bigint; tokens?: string[]; description?: string }): Promise<PaymentIntent>;
   verifyPayment(parameters: BoundVerifyPaymentParameters): Promise<PaymentVerification>;
@@ -79,7 +81,8 @@ type PaidWhen = "shielded" | "committed";
 
 interface VerifyPaymentParameters {
   publicClient: PaymentVerifyClient; // a viem PublicClient works
-  aggregatorAddress?: Address;       // default: Curvy's aggregator on request.chainId; required on other chains
+  aggregatorAddress?: Address;       // default: the aggregator of the deployment at apiBaseUrl on request.chainId
+  apiBaseUrl?: string;               // default: https://api.curvy.box
   request: PaymentIntent;            // exactly what createPaymentRequest returned, stored server-side
   confirmations: number;             // positive safe integer
   paidWhen?: PaidWhen;               // default "shielded"; "committed" also waits for the batch commit
@@ -195,6 +198,7 @@ import {
 | `CURVY_NETWORKS` | Curvy's networks built into the SDK, as frozen `CurvyNetwork` objects: Arbitrum One and Ethereum Sepolia (see [Curvy networks](#curvy-networks)) |
 | `getCurvyNetwork(chainId)` | The `CurvyNetwork` for `chainId`, or `undefined` for a chain the SDK does not know |
 | `getDefaultCurvyNetwork(environment)` | The network an environment pays into: Arbitrum One for `"mainnet"`, Ethereum Sepolia for `"testnet"`. Throws for any other value. |
+| `fetchCurvyDeployment({ apiBaseUrl?, chainId, fetch? })` | The deployment's `{ aggregator, portalFactory, vault }` on a chain, from its API (`GET /networks`, else `GET /portal/networks/:chainId`), as the SDK reads them. `apiBaseUrl` defaults to `CURVY_API_URL`, `https://api.curvy.box` |
 | `predictPortalAddress({ publicClient, portalFactoryAddress, ownerHash, recovery })` | **Internal and unstable**, for Curvy's checkout: `PortalFactory.getEntryPortalAddress(ownerHash, recovery)`. Its inputs change when Curvy migrates portal factories. Merchants do not compute portal addresses; x402 merchants use `createX402Merchant`. |
 | `findNoteInReceipt(receipt, [ephemeralKeyX, ephemeralKeyY], aggregatorAddress)` | Returns `{ noteId, netAmount, token }` or `null`. `token` is the **vault token id**. It matches only `R`, so it is a **discovery hint, not proof of payment**. |
 
@@ -232,7 +236,7 @@ interface CurvyNetwork extends CurvyDeployment {
 | `"mainnet"` | Arbitrum One (`42161`), real money | USDC (default), USDT |
 | `"testnet"` | Ethereum Sepolia (`11155111`), test money | USDC |
 
-The addresses are listed in [Getting started](./getting-started#production-values). They are built into the SDK rather than read from a Curvy service at runtime, because whoever controls the aggregator address decides what counts as a payment. The aggregator and the vault are upgradeable proxies, so their addresses stay the same across upgrades. A `CurvyNetwork` has the shape of the portal broadcaster's `GET /portal/networks/:chainId`.
+The addresses are listed in [Getting started](./getting-started#production-values). They are listed for reference: the SDK reads a deployment's addresses from its API (`apiBaseUrl`), as the Curvy SDK does, and `fetchCurvyDeployment({ apiBaseUrl, chainId })` returns them. The aggregator and the vault are upgradeable proxies, so their addresses stay the same across upgrades. A `CurvyNetwork` has the shape of the portal broadcaster's `GET /portal/networks/:chainId`.
 
 `CURVY_NETWORKS`, `getCurvyNetwork`, `getDefaultCurvyNetwork` and the types `CurvyEnvironment`, `CurvyNetwork`, `CurvyCurrency` and `CurvyDeployment` are exported from the root entry and `/chain`. `/x402` also re-exports `CurvyNetwork`, `CurvyCurrency` and `CurvyDeployment`.
 
@@ -295,7 +299,7 @@ import {
 
 | Export | Role |
 | --- | --- |
-| `readChainFees({ publicClient, token, chainId?, vaultAddress?, blockNumber? })` | Read `ChainFees` (`depositFeeBps`, `portalDeployment`, `pendingNoteCommitment`) for a token address from the vault, optionally at a past `blockNumber`. Pass `chainId` to use Curvy's vault on that network, or `vaultAddress`, which is required on a chain the SDK does not know. |
+| `readChainFees({ publicClient, token, chainId?, vaultAddress?, blockNumber? })` | Read `ChainFees` (`depositFeeBps`, `portalDeployment`, `pendingNoteCommitment`) for a token address from the vault, optionally at a past `blockNumber`. Pass `chainId` (with `apiBaseUrl`, default production) to use that deployment's vault, or `vaultAddress` to pin it. |
 | `quotePayment` | `FeeBreakdown` for a gross amount on a `PaymentRail` (`"portal"` or `"direct"`) |
 | `feeBreakdown` | The same breakdown from positional values `(gross, depositFeeBps, portalDeployment, pendingNoteCommitment)` |
 | `minimumPaymentAmount` | Smallest gross amount whose net is at least `minNetAmount` (on-chain floor only) |
@@ -310,7 +314,7 @@ import { createX402Merchant, createMemoryPaymentStore, toResponse } from "@0xcur
 
 | Export | Role |
 | --- | --- |
-| `createX402Merchant(config)` | Async. Reads the chain id, takes the Curvy addresses built into the SDK on Curvy's networks (from the broadcaster on any other chain), reads the broadcaster's minimum per portal, each token's vault id and EIP-712 domain (built in for Curvy's tokens), checks the facilitator's `/supported` (on `otherNetworks` too) if one is set, returns an `X402Merchant` |
+| `createX402Merchant(config)` | Async. Reads the chain id, takes the Curvy addresses of the deployment `apiBaseUrl` names, reads the broadcaster's minimum per portal, each token's vault id and EIP-712 domain (built in for Curvy's tokens), checks the facilitator's `/supported` (on `otherNetworks` too) if one is set, returns an `X402Merchant` |
 | `X402Merchant.charge(request, { price, description?, mimeType?, resource? })` | One call per request: `{ status: "payment-required", response, payment, error? }` or `{ status: "paid", payment, headers }`. `paid` only once `payTo` holds the amount on chain, or, on one of `otherNetworks`, once the facilitator reports it settled |
 | `X402Merchant.getPayment` / `listPayments` | Read stored `X402Payment` records by `payTo` |
 | `X402Merchant.shield` / `confirm` | Retry the background steps by hand: register the funded portal with the broadcaster and read its status; one `verifyPayment` attempt (the `/merchant` check: the note must pay this request's owner, token and amount after fees) |
@@ -325,7 +329,8 @@ import { createX402Merchant, createMemoryPaymentStore, toResponse } from "@0xcur
 
 | Field | Required | Default | Description |
 | --- | --- | --- | --- |
-| `broadcaster` | no | `https://api.curvy.box` (`CURVY_BROADCASTER_URL`) | Curvy portal broadcaster URL or `BroadcasterClient`. Shields every funded portal into your note, reports its minimum per portal, and reports the Curvy contract addresses on chains the SDK does not know |
+| `apiBaseUrl` | no | `https://api.curvy.box` (`CURVY_API_URL`) | The Curvy deployment's API base URL, as in the Curvy SDK. The contract addresses come from its `GET /networks`; its broadcaster and facilitator are served behind it |
+| `broadcaster` | no | `apiBaseUrl` | Curvy portal broadcaster URL or `BroadcasterClient`. Shields every funded portal into your note and reports its minimum per portal. A URL given without `apiBaseUrl` also names the deployment |
 | `facilitator` | no | `<broadcaster>/portal/x402`, so `https://api.curvy.box/portal/x402` (`CURVY_FACILITATOR_URL`) | The x402 v2 facilitator that settles `exact` (EIP-3009): Curvy's by default, or any other facilitator URL or `FacilitatorClient`. `false` offers only `curvy-transfer` |
 | `schemes` | no | `["exact", "curvy-transfer"]`, or `["curvy-transfer"]` when `facilitator` is `false` | `X402Scheme[]`; `exact` needs a facilitator |
 | `rpcUrl` or `publicClient` | one | — | Chain access (`X402MerchantClient` is the subset of viem's `PublicClient` used) |
@@ -333,7 +338,7 @@ import { createX402Merchant, createMemoryPaymentStore, toResponse } from "@0xcur
 | `tokens` | no | every token Curvy takes there (USDC and USDT on Arbitrum One, USDC on Sepolia); required on other chains | Symbols Curvy takes on the chain or token addresses, preferred first, each registered in the Curvy vault (EIP-3009 for `exact`), all with the same decimals. The 402 offers each |
 | `tokenDomains` | no | built in for Curvy's tokens, else read on chain | `{ [address]: { name, version } }` for tokens without `version()` |
 | `otherNetworks` | no | none | Chain ids where `exact` is also offered in USDC, bridged to Arbitrum One: Ethereum `1`, Base `8453`, Optimism `10`, Polygon `137`, Linea `59144` (`X402_BRIDGED_TOKENS`). Arbitrum One merchants only. Offered per price only while the bridge is quoted under 3%; the facilitator's settlement is the go-ahead there. See [Taking payments on other networks](./x402#taking-payments-on-other-networks) |
-| `addresses` | no | built into the SDK on Curvy's networks; elsewhere from the broadcaster's `GET /portal/networks/:chainId` | `aggregator`, `portalFactory`, `vault`. Each one you pass comes first. On any other chain, pass them in production |
+| `addresses` | no | from `apiBaseUrl` | `aggregator`, `portalFactory`, `vault`. Each one you pass comes first. On any other chain, pass them in production |
 | `recovery` | no | `NO_RECOVERY_ADDRESS` | Portal recovery address every `payTo` is derived with. The default can never reclaim funds |
 | `shieldDeadlineSeconds` | no | `86400` | How long the broadcaster keeps trying to shield a funded portal, and how long the SDK polls it |
 | `enforceBroadcasterMinimum` | no | `true` | Refuse prices below the broadcaster's `minPortalUsd`, treating the token as USD-pegged with the decimals the broadcaster reports. Set false only for non-USD tokens with your own guard |
