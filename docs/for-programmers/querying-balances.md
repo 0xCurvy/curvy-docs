@@ -1,3 +1,7 @@
+---
+description: Refresh, keep current and read shielded balances with the Curvy SDK.
+---
+
 # Querying Balances
 
 The SDK refreshes shielded balances on demand with [`refreshBalances`](/sdk/actions/balances/refreshBalances) and stores the result in the configured storage adapter (IndexedDB in the browser, in-memory on the server).

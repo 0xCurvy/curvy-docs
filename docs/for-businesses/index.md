@@ -1,3 +1,7 @@
+---
+description: "Ways to work with Curvy: private payments for shops and APIs, and deployments for institutions, networks and wallets."
+---
+
 # Curvy for businesses
 
 Reach out to <hey@curvy.box> if one of these describe you:

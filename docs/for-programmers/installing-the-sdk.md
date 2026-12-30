@@ -1,3 +1,7 @@
+---
+description: Install the Curvy SDK, create a config for a browser or server, and set its storage and service URLs.
+---
+
 # Installation
 
 Curvy SDK can be installed with a Node package manager:

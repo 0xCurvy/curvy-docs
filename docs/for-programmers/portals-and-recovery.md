@@ -1,3 +1,7 @@
+---
+description: Create and track entry and exit Portals with the Curvy SDK, and recover funds from a Portal.
+---
+
 # Portals & Recovery
 
 Most apps never call these APIs directly — the [Planner](./interacting-with-assets) creates and tracks Portals automatically when it executes an intent. Use them when you're building custom receive flows, a portal dashboard, or an asset-recovery tool.

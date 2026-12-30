@@ -1,3 +1,7 @@
+---
+description: How a Curvy gift link lets someone without a wallet claim funds, and where its single-use keys are kept.
+---
+
 # Sending funds to anyone (gift link)
 
 Bob wants to send his nephew Charlie some crypto for his birthday. Charlie doesn't have a Curvy ID — in fact, he doesn't have a crypto wallet at all.

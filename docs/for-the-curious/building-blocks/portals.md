@@ -1,3 +1,7 @@
+---
+description: How Portals receive assets at one-time addresses, bridge them, pass compliance checks and shield them for the recipient.
+---
+
 # Portals
 
 Portals are a cornerstone of UX and an elegant solution to time-based privacy leaks within Curvy.

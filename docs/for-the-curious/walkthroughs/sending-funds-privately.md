@@ -1,3 +1,7 @@
+---
+description: What happens at each step of a private transfer between two Curvy users, from the proof to the recipient's balance.
+---
+
 # Sending funds privately
 
 Alice needs to pay her subcontractor, Bob, who also uses Curvy, for the services he provided.

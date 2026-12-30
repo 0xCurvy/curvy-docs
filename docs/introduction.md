@@ -1,3 +1,7 @@
+---
+description: What Curvy is, the four principles it follows, and the app, SDKs and contracts that make it up.
+---
+
 # Introduction
 
 Curvy is a privacy solution for secure, fast, and compliant cryptocurrency payments.

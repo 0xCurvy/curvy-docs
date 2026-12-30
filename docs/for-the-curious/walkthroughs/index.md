@@ -1,3 +1,7 @@
+---
+description: Step-by-step walkthroughs of receiving, sending and unshielding funds with Curvy, plus gift links.
+---
+
 # In-depth walkthroughs
 
 We will explain the entirety of the Curvy Protocol by covering three main processes in detail:

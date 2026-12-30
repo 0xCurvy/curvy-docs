@@ -1,6 +1,7 @@
 ---
 # https://vitepress.dev/reference/default-theme-home-page
 layout: home
+description: "Documentation for Curvy: user guides, the wallet and Payments SDKs, and how the privacy protocol works."
 
 hero:
   name: "Curvy Protocol"
@@ -8,13 +9,13 @@ hero:
   actions:
     - theme: brand
       text: Read the Introduction
-      link: /introduction.html
+      link: /introduction
     - theme: alt
       text: 🗄️ Code
       link: https://github.com/0xCurvy/
     - theme: alt
       text: 🌍 Landing
-      link: https://www.curvy.box
+      link: https://curvy.box
     - theme: alt
       text: 📱 Curvy App
       link: https://app.curvy.box

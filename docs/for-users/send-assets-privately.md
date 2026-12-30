@@ -1,3 +1,7 @@
+---
+description: Send from your private balance to a Curvy ID, an external wallet or a gift link, and see what each option makes public.
+---
+
 # Send assets privately
 
 Open **Send** in the Curvy App. At the top of the form you pick the recipient type, depending on whether the recipient:

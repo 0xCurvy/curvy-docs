@@ -1,3 +1,7 @@
+---
+description: "Define, estimate and execute intents with the Curvy SDK: private transfers, swaps, external transfers and send-to-anyone links."
+---
+
 # Interacting With Assets
 
 The Curvy SDK uses an `Intent` → [`estimateIntent`](/sdk/actions/planner/estimateIntent) → [`executeIntent`](/sdk/actions/planner/executeIntent) flow. This abstracts away stealth addresses, bridging, and private-note execution.

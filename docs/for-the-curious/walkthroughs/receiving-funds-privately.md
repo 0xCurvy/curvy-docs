@@ -1,3 +1,7 @@
+---
+description: What happens at each step when someone pays a Curvy ID from an ordinary wallet, from the ENS lookup to the shielded balance.
+---
+
 # Receiving funds privately
 
 **Alice, the client**, wants to send a salary to her **consultant, Bob**.

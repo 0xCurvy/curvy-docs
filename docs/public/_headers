@@ -1,0 +1,3 @@
+# Raw Markdown copies of the pages, for AI tools. The rendered pages are the ones to index.
+/_raw/*
+  X-Robots-Tag: noindex

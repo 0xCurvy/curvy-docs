@@ -1,3 +1,7 @@
+---
+description: Create a Curvy account with a passkey or an existing Ethereum wallet, and choose the Curvy ID people pay you at.
+---
+
 # Register Your Curvy ID
 
 To set up your Curvy Wallet, the first step is to create your account. Every account gets a Curvy ID.

@@ -1,3 +1,7 @@
+---
+description: How notes, nullifiers, ZK proofs, the Vault and the Relayer keep transfers private in the Curvy Privacy Aggregator.
+---
+
 # Privacy aggregator
 
 The Privacy Aggregator is the set of on-chain and off-chain components that allow for complete privacy when transacting with other Curvy users.

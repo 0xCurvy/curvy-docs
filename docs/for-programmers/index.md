@@ -1,3 +1,7 @@
+---
+description: Developer guides for the Curvy wallet SDK and Payments SDK, with links to each step and the full reference.
+---
+
 # Developer guides
 
 Use Curvy’s TypeScript packages to add private balances **or** accept private payments.

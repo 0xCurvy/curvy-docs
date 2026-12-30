@@ -1,3 +1,7 @@
+---
+description: The public keys behind a Curvy ID, what each one is for, and how a user's private keys are generated.
+---
+
 # Curvy ID
 
 > [!TIP]

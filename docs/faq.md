@@ -1,3 +1,7 @@
+---
+description: Answers about Curvy's custody, fees, privacy, compliance, audit, supported networks and legal entity.
+---
+
 # Frequently asked questions
 
 ::: details Is Curvy a stealth address protocol?
@@ -61,9 +65,7 @@ The system architecture prevents any single party from de-anonymizing users. How
 :::
 
 ::: details Where is Curvy incorporated?
-Curvy is incorporated in Serbia under the legal entity “Curvy Tech d.o.o. Beograd”.
-
-The company is currently in the process of establishing a holding entity within the European Union.
+Curvy is incorporated in Croatia under the legal entity “Curvy Protocol d.o.o.”, based in Zagreb.
 :::
 
 ::: details Does Curvy work with Kohaku?
