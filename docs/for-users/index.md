@@ -1,3 +1,7 @@
+---
+description: "Start with the Curvy App: set up a Curvy ID, receive and send assets privately, and see the supported networks and tokens."
+---
+
 # Curvy for users
 
 The Curvy App is a privacy-first application that provides a familiar set of features, similar to any crypto wallet.

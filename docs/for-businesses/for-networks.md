@@ -1,3 +1,7 @@
+---
+description: What Curvy supports by default for a blockchain network, and the deeper integrations it offers ecosystems.
+---
+
 # Curvy for networks
 
 > [!NOTE]

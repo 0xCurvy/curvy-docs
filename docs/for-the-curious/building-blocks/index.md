@@ -1,3 +1,7 @@
+---
+description: "The four building blocks of the Curvy protocol: Curvy ID, Portals, the Privacy Aggregator and the Curvy SDK."
+---
+
 # Building blocks
 
 The core building blocks of the Curvy privacy protocol are:
@@ -15,5 +19,5 @@ The core building blocks of the Curvy privacy protocol are:
   - Utilizes ZK proofs and Merkle trees
 
 - [Curvy SDK](./curvy-sdk)
-  - Open-source client-side TypeScript package that provides the [complete set of Curvy features](/for-users/index)
+  - Open-source client-side TypeScript package that provides the [complete set of Curvy features](/for-users/)
   - "Glues" all components together by orchestrating and facilitating users' intents

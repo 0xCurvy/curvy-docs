@@ -72,6 +72,7 @@ const groupMetadata: Array<Omit<ActionGroup, "actions">> = [
     label: "Network actions",
     description: "Read networks, switch environments, and resolve Curvy IDs.",
   },
+  { id: "ens", label: "ENS actions", description: "Resolve ENS names and look up an address's primary name." },
   { id: "events", label: "Event actions", description: "Subscribe and unsubscribe from typed SDK lifecycle events." },
   { id: "history", label: "History actions", description: "Read user-facing transaction and intent history." },
   {
@@ -307,9 +308,13 @@ const final = await waitForRelay({ requestId: queued.requestId, config });`,
   ],
 };
 
+/** Helpers the actions entry point exports that are not SDK actions. They get no reference page. */
+const helperExports = new Set(["seconds"]);
+
 function createActionReferences(): ActionReference[] {
   const actionIndex = resolve(sdkSourceRoot, "actions/index.ts");
   return moduleExports(actionIndex)
+    .filter((symbol) => !helperExports.has(symbol.name))
     .map((exportedSymbol) => ({ exportedSymbol, symbol: targetSymbol(exportedSymbol) }))
     .filter(({ symbol }) => Boolean(symbol.flags & ts.SymbolFlags.Value))
     .map(({ exportedSymbol, symbol }): ActionReference | undefined => {
@@ -447,6 +452,7 @@ const categoryGuides: Record<string, { label: string; path: string }> = {
   recovery: { label: "Portals and recovery guide", path: "/for-programmers/portals-and-recovery" },
   events: { label: "Listening to events guide", path: "/for-programmers/listening-to-events" },
   networks: { label: "Config guide", path: "/sdk/config/" },
+  ens: { label: "Interacting with assets guide", path: "/for-programmers/interacting-with-assets" },
   storage: { label: "Config guide", path: "/sdk/config/" },
   views: { label: "Interacting with assets guide", path: "/for-programmers/interacting-with-assets" },
 };
@@ -662,6 +668,8 @@ const parameterDescriptionOverrides: Record<string, string> = {
   "estimatePortalRecovery.destinationAddress": "The address the recovered assets are sent to.",
   "estimatePortalRecovery.networkId": "The EVM network the portal lives on, by network id.",
   "estimatePortalRecovery.tokenAddress": "The token contract the portal holds and the recovery moves.",
+  "estimateSwapDuration.legs":
+    "The legs of the route that change its duration: the entry bridge, the exit portal, and the exit bridge.",
   "exportActivity.accountId": "The account whose activity is exported. Defaults to the active account.",
   "exportActivity.batchSize": "How many rich history rows are hydrated at a time. Defaults to 100.",
   "exportActivity.filters": "Restrict the export by free-text query, kinds, network slug or vault token id.",
@@ -670,6 +678,8 @@ const parameterDescriptionOverrides: Record<string, string> = {
   "getAccountProfile.accountId": "The account whose profile snapshot is returned. Defaults to the active account.",
   "getAccountProfiles.includeTemporary":
     "Whether to include temporary swap and recovery identities alongside registered accounts.",
+  "getActivityFees.accountId": "The account that owns the activity entry. Defaults to the active account.",
+  "getActivityFees.signal": "Aborts the fee reads.",
   "getActivityPage.accountId": "The account whose history is paged. Defaults to the active account.",
   "getActivityPage.cursor":
     "A cursor from a previous page. Reusing a page's own `cursor` refreshes statuses without changing membership.",
@@ -698,6 +708,9 @@ const parameterDescriptionOverrides: Record<string, string> = {
   "getQuote.intent": "The transfer intent to estimate for the review screen.",
   "getScanProgress.accountId": "The account whose scan progress is read. Defaults to the active account.",
   "getTransactionHistory.signal": "Aborts the history read.",
+  "getWithdrawalPrivacy.accountId": "The account the withdrawal is made from. Defaults to the active account.",
+  "getWithdrawalPrivacy.now":
+    "The time, in milliseconds since the Unix epoch, that recent deposits are compared with. Defaults to the current time.",
   "iterateActivity.accountId": "The account whose activity is iterated. Defaults to the active account.",
   "iterateActivity.filters": "Restrict the iteration by free-text query, kinds, network slug or vault token id.",
   "iterateActivity.signal": "Aborts the iteration before later batches are hydrated.",

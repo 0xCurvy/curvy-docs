@@ -1,3 +1,7 @@
+---
+description: Subscribe to typed Curvy SDK events for balance scans, plan execution, session health and account changes.
+---
+
 # Listening To Events
 
 The SDK emits typed events for its background work — balance scans, plan execution, session health, and account changes. Subscribe with [`on`](/sdk/actions/events/on). The listener receives `{ name, data }`, and `on` returns an unsubscribe function:

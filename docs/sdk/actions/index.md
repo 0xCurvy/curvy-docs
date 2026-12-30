@@ -36,6 +36,7 @@ The `config` property is optional when an ambient browser config exists. Pass it
 | Authentication | Register, log in, restore sessions, and log out. |
 | Balances | Read balances and control note synchronization. |
 | Networks | Read networks, switch environments, and resolve Curvy IDs. |
+| ENS | Resolve ENS names and look up an address's primary name. |
 | Events | Subscribe and unsubscribe from typed SDK events. |
 | History | Read user-facing transaction and intent history. |
 | Planner | Estimate intents, present sanitized steps, and execute prepared intents. |

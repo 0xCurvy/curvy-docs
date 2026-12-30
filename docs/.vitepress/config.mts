@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type DefaultTheme, defineConfig } from "vitepress";
+import { type DefaultTheme, defineConfig, type HeadConfig } from "vitepress";
 import {
   actionGroups,
   actionReference,
@@ -12,13 +12,17 @@ import {
 
 const docsRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const siteOrigin = "https://docs.curvy.box";
-// The curvy.box brand card (1200x630), shown by link previews in Slack, X, Discord and others.
-const socialImage = {
-  url: `${siteOrigin}/images/og-image.png`,
-  width: "1200",
-  height: "630",
-  alt: "Curvy: compliant and private crypto payments",
-};
+
+/** The 1200x630 card that link previews show for a page: one for developer pages, one for the rest. */
+function socialImage(relativePath: string) {
+  const forDevelopers = /^(sdk|for-programmers)\//.test(relativePath);
+  return {
+    url: `${siteOrigin}/og/${forDevelopers ? "default-docs-sdk" : "default-docs"}.png`,
+    width: "1200",
+    height: "630",
+    alt: forDevelopers ? "Build with the Curvy SDK" : "Curvy documentation",
+  };
+}
 
 const newBadge = '<span class="sidebar-new-badge">New</span>';
 
@@ -368,6 +372,8 @@ export default defineConfig({
   title: "Curvy Docs",
   description: "Curvy protocol, wallet SDK, and Payments SDK documentation",
   lastUpdated: true,
+  cleanUrls: true,
+  sitemap: { hostname: siteOrigin },
   head: [
     ["script", { async: "", src: "https://www.googletagmanager.com/gtag/js?id=G-5ZV6R7929G" }],
     [
@@ -413,22 +419,26 @@ export default defineConfig({
   transformHead({ page, pageData, siteData, description }) {
     const url = `${siteOrigin}${pageUrl(page)}`;
     const title = pageData.title || siteData.title;
+    const image = socialImage(page);
+    // The 404 page answers for every unknown URL, so it has no canonical one.
+    const canonical: HeadConfig[] = pageData.isNotFound ? [] : [["link", { rel: "canonical", href: url }]];
     return [
+      ...canonical,
       ["meta", { property: "og:type", content: "website" }],
       ["meta", { property: "og:site_name", content: siteData.title }],
       ["meta", { property: "og:url", content: url }],
       ["meta", { property: "og:title", content: title }],
       ["meta", { property: "og:description", content: description }],
-      ["meta", { property: "og:image", content: socialImage.url }],
-      ["meta", { property: "og:image:width", content: socialImage.width }],
-      ["meta", { property: "og:image:height", content: socialImage.height }],
-      ["meta", { property: "og:image:alt", content: socialImage.alt }],
+      ["meta", { property: "og:image", content: image.url }],
+      ["meta", { property: "og:image:width", content: image.width }],
+      ["meta", { property: "og:image:height", content: image.height }],
+      ["meta", { property: "og:image:alt", content: image.alt }],
       ["meta", { name: "twitter:card", content: "summary_large_image" }],
       ["meta", { name: "twitter:site", content: "@0xcurvy" }],
       ["meta", { name: "twitter:title", content: title }],
       ["meta", { name: "twitter:description", content: description }],
-      ["meta", { name: "twitter:image", content: socialImage.url }],
-      ["meta", { name: "twitter:image:alt", content: socialImage.alt }],
+      ["meta", { name: "twitter:image", content: image.url }],
+      ["meta", { name: "twitter:image:alt", content: image.alt }],
     ];
   },
   buildEnd(siteConfig) {
@@ -445,6 +455,7 @@ export default defineConfig({
           { text: "Payments SDK", link: "/sdk/payments/" },
         ],
       },
+      { text: "curvy.box", link: "https://curvy.box/" },
     ],
     sidebar: {
       "/sdk/payments": paymentsSdkSidebar,

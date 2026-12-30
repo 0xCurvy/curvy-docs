@@ -7,11 +7,11 @@
         Accept private payments in your shop or API with <code>@0xcurvy/payments-sdk</code>.
       </p>
       <div class="payments-banner-links">
-        <a class="payments-banner-link" href="/sdk/payments/human-checkout.html">
+        <a class="payments-banner-link" href="/sdk/payments/human-checkout">
           <span class="payments-banner-link-title">🧑 Receive payments from humans</span>
           <span class="payments-banner-link-text">Hosted checkout page, signed payment requests</span>
         </a>
-        <a class="payments-banner-link" href="/sdk/payments/x402.html">
+        <a class="payments-banner-link" href="/sdk/payments/x402">
           <span class="payments-banner-link-title">🤖 Receive payments from agents</span>
           <span class="payments-banner-link-text">HTTP 402 challenges on the x402 rail</span>
         </a>

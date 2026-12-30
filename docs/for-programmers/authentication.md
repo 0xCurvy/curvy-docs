@@ -1,3 +1,7 @@
+---
+description: Register and log in Curvy users with wallet signatures, passkeys or raw keys, and manage their sessions with the Curvy SDK.
+---
+
 # Authentication
 
 Authentication with Curvy relies on EIP-712 signatures. Register new users with [`register`](/sdk/actions/auth/register), and log in existing users with [`login`](/sdk/actions/auth/login). Both are action functions that take the `config` you created during [installation](./installing-the-sdk).

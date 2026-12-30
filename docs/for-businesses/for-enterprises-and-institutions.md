@@ -1,3 +1,7 @@
+---
+description: White-label domains, custom fees and compliance rules for enterprises and institutions that deploy Curvy under their own brand.
+---
+
 # Curvy for Enterprises & Institutions
 
 > [!NOTE]

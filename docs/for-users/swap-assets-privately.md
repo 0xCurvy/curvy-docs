@@ -1,3 +1,7 @@
+---
+description: Swap assets inside your private Curvy balance, from choosing the pair to reviewing the rate and fees.
+---
+
 # Swap assets privately
 
 Curvy's built-in swap exchanges assets inside your private balance. Open **Swap** from the app's main navigation.

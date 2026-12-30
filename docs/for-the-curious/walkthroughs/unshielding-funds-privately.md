@@ -1,3 +1,7 @@
+---
+description: What happens at each step when funds leave Curvy for an outside address, and what an on-chain observer can see.
+---
+
 # Unshielding funds privately
 
 After some time and many privately and securely received payments from his clients, Bob is ready to sell a portion of his crypto on a centralized exchange (CEX) to buy a house.

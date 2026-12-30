@@ -1,3 +1,7 @@
+---
+description: "What the Curvy SDK does on the user's device: deriving keys, scanning notes, generating ZK proofs and executing intents."
+---
+
 # Curvy SDK
 
 > [!TIP]

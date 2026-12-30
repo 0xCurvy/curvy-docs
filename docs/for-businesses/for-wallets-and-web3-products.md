@@ -1,3 +1,7 @@
+---
+description: Add private receiving, transfers and shielding to a wallet or Web3 app with the Curvy SDK, and join the partnership program.
+---
+
 # Curvy for wallets & Web3 product builders
 
 Curvy enables wallets and Web3 applications to integrate privacy flows directly into their product with **zero upfront cost** and minimal engineering effort.

@@ -1,3 +1,7 @@
+---
+description: How Curvy checks addresses before funds are shielded, and the retroactive compliance checks in development.
+---
+
 # Compliance model
 
 Curvy's compliance model is two-sided, offering both pre-emptive compliance checks and retroactive compliance mechanisms.

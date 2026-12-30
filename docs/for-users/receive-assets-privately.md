@@ -1,3 +1,7 @@
+---
+description: Receive assets into your private balance by sharing your Curvy ID, your public URL or a generated private address.
+---
+
 # Receive assets privately
 
 One of the most unique things about Curvy is how easy it is to share payment instructions with senders.

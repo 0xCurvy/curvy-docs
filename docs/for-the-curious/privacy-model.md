@@ -1,3 +1,7 @@
+---
+description: How Curvy defines degrees of privacy, and what stays hidden when you shield, send and unshield funds.
+---
+
 # Privacy
 
 Privacy is one of the core principles of the Curvy protocol.

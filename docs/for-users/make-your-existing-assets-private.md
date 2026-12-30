@@ -1,3 +1,7 @@
+---
+description: Shield funds into your Curvy balance from a connected wallet, an ENS-compatible wallet or your public receiving page.
+---
+
 # Make Your Existing Assets Private
 
 To use Curvy for private payments, you first need to get some assets into your Curvy App.
