@@ -1,0 +1,9 @@
+---
+description: Join the Curvy community, contribute to the open-source repositories, or contact the team about a partnership.
+---
+
+# Get involved
+
+1. Join our [Telegram community](https://t.me/CurvyProtocol) and ask us anything
+2. Open issues and fork our [open-source repositories](https://github.com/0xCurvy)
+3. Reach out to <hey@curvy.box> for partnerships
